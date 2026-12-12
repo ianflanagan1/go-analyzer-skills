@@ -18,7 +18,7 @@ Build one Go analyzer as its own module in `~/projects/go/custom-analyzers/<name
   - the command `go-analyzer-<name>`;
   - the package and `Analyzer.Name`, which is `<name>` without its hyphens, since an analyzer's name must be a Go identifier and diagnostics print as `<name>: <message>`.
 - **How to name it:** follow the Go ecosystem.
-  - **An analyzer that bans something** is named for the state it enforces, with a `no` prefix, as `noctx`, `nonamedreturns` and `gochecknoglobals` are: `no-escape-hatches`, `no-foreign-variable-assignment`. Say what is banned in plain Go terms, not the rulebook's.
+  - **An analyzer that bans something** is named for the state it enforces, with a `no` prefix, as `noctx`, `nonamedreturns` and `gochecknoglobals` are: `no-escape-hatches`, `no-cross-package-global-assignment`. Say what is banned in plain Go terms, not the rulebook's.
   - **One that checks how something is used**, as vet's passes do, is named for what it examines: `printf`, `copylock`, `lostcancel`.
   - Don't use a verb such as `ban-`, which Go linters don't.
 - **Description:** one sentence, starting "A Go analyzer that reports …", with no backquote. It becomes the README's opening line, the analyzer's `Doc` and the body of its first commit.
