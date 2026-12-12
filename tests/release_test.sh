@@ -29,6 +29,31 @@ test_a_failing_check_commits_nothing() {
     assertFalse "committed" "git -C '$dir' rev-parse --verify --quiet HEAD"
 }
 
+# commit_hook dir body: gives the repository at dir a pre-commit hook that runs body
+commit_hook() {
+    printf '#!/bin/sh\n%s\n' "$2" >"$1/.git/hooks/pre-commit"
+    chmod +x "$1/.git/hooks/pre-commit"
+}
+
+test_everything_is_staged_before_the_commit_hook_runs() {
+    dir=$(filled_analyzer no-foo-bar)
+    # What the module's pre-commit task refuses
+    # shellcheck disable=SC2016  # expands when the hook runs
+    commit_hook "$dir" 'git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]'
+    bash "$scripts/release.sh" "$dir" >/dev/null 2>&1
+    assertEquals 0 $?
+    assertEquals 1 "$(git -C "$dir" rev-list --count HEAD)"
+}
+
+test_a_commit_the_hook_refuses_is_reported_and_not_tagged() {
+    dir=$(filled_analyzer no-foo-bar)
+    commit_hook "$dir" 'exit 1'
+    out=$(bash "$scripts/release.sh" "$dir" 2>&1)
+    assertEquals 1 $?
+    assertContains "$out" 'git commit failed'
+    assertEquals '' "$(git -C "$dir" tag)"
+}
+
 test_running_again_after_a_release_changes_nothing() {
     dir=$(filled_analyzer no-foo-bar)
     bash "$scripts/release.sh" "$dir" >/dev/null 2>&1

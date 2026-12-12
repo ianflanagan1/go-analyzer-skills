@@ -24,5 +24,9 @@ test_allowed_tools_allow_every_script_it_names() {
     done < <(grep --only-matching --extended-regexp 'scripts/[a-z-]+\.sh' "$skill/SKILL.md" | sort --unique)
 }
 
+test_nothing_in_the_skill_mentions_the_old_baseline_template_or_tasks() {
+    assertEquals '' "$(grep --recursive --extended-regexp 'go-ianf-strict-|lint-file|GO_TEMPLATE_DIR|GOTOOLCHAIN' "$skill" "$root/README.md")"
+}
+
 # shellcheck disable=SC1090
 . "$(shunit2_path)"

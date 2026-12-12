@@ -1,11 +1,11 @@
 // Package __PACKAGE__ __ANALYZER_DOC__
 //
 // It reports in every package it is run on except the standard library's,
-// whose code is the language's own implementation. Run on the pattern all,
-// it reads every package the program builds, its dependencies among them.
+// whose code is the language's own implementation.
 package __PACKAGE__
 
 import (
+	"flag"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
@@ -14,8 +14,14 @@ import (
 // NewAnalyzer returns the analyzer.
 func NewAnalyzer() *analysis.Analyzer {
 	return &analysis.Analyzer{
-		Name: "__PACKAGE__",
-		Doc:  `__DESCRIPTION__`,
+		Name:             "__PACKAGE__",
+		Doc:              `__DESCRIPTION__`,
+		Requires:         nil,
+		URL:              "",
+		Flags:            *flag.NewFlagSet("__PACKAGE__", flag.ContinueOnError),
+		RunDespiteErrors: false,
+		ResultType:       nil,
+		FactTypes:        nil,
 		Run: func(pass *analysis.Pass) (any, error) {
 			if isStandard(pass) {
 				return nil, nil

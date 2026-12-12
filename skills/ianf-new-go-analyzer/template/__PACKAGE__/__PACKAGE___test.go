@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/tools/go/analysis/analysistest"
 
-	"__MODULE__/core/__PACKAGE__"
+	"__MODULE__/__PACKAGE__"
 )
 
 // Fixtures live under testdata/src at dotted import paths, such as

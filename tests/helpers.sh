@@ -2,10 +2,10 @@
 # Shared by the *_test.sh files; sourced, not run.
 # shellcheck disable=SC2034  # variables are used by the files that source this
 #
-# Every test runs in a fresh temporary directory with HOME inside it, with a small Go project
-# template standing in for go-ianf-strict-template, and with stub devbox, curl and github
-# commands first on the PATH, so no test needs Go, the network or credentials. Each stub
-# appends its command line to $calls. A stub fails when its command line contains a string
+# Every test runs in a fresh temporary directory with HOME inside it, with a small checkout
+# standing in for go-preset-ianf-strict-2 and a small shared Go workspace beside the analyzers'
+# directory, and with stub devbox, curl and github commands first on the PATH, so no test needs
+# Go, the network or credentials, or touches the real workspace. Each stub appends its command line to $calls. A stub fails when its command line contains a string
 # given to fail_when; curl, which scaffold.sh uses to ask the Go module proxy whether a module
 # exists, fails unless its URL contains a string given to on_proxy.
 
@@ -31,12 +31,13 @@ setUp() {
     sandbox=$(cd "$sandbox" && pwd -P)
     HOME=$sandbox/home
     GO_ANALYZERS_DIR=$sandbox/analyzers
-    GO_TEMPLATE_DIR=$sandbox/template
+    preset=$HOME/projects/go/presets/ianf-strict-2
+    workspace=$sandbox/shared.go.work
     calls=$sandbox/calls
     fails=$sandbox/fails
     proxy=$sandbox/proxy
     stubs=$sandbox/bin
-    export HOME GO_ANALYZERS_DIR GO_TEMPLATE_DIR calls fails proxy
+    export HOME GO_ANALYZERS_DIR calls fails proxy
     mkdir -p "$HOME" "$stubs"
     : >"$calls"
     : >"$fails"
@@ -52,7 +53,8 @@ setUp() {
     git config --global user.email test@example.com
     git config --global commit.gpgsign false
     git config --global tag.gpgsign false
-    project_template
+    preset_checkout
+    shared_workspace
     cd "$sandbox" || return 1
 }
 
@@ -78,25 +80,17 @@ on_proxy() { printf '%s\n' "$1" >>"$proxy"; }
 # called text: whether a stub was called with a command line containing text
 called() { grep --quiet --fixed-strings -- "$1" "$calls"; }
 
-# project_template: a git repository at $GO_TEMPLATE_DIR shaped like go-ianf-strict-template,
-# with one untracked file, which scaffold.sh must not copy
-project_template() {
-    local t=$GO_TEMPLATE_DIR
-    mkdir -p "$t/cmd/app" "$t/.config"
-    printf '{"packages": ["go@1.27.3"]}\n' >"$t/devbox.json"
-    printf '.devbox/\n/bin/\n/cache/\n' >"$t/.gitignore"
-    printf 'tool = true\n' >"$t/.config/ianf-repo-tools.toml"
-    printf '@BASELINE.md\n' >"$t/CLAUDE.md"
-    printf 'version: 3\n' >"$t/Taskfile.project.yml"
-    printf 'package main\n' >"$t/cmd/app/main.go"
-    printf 'template licence\n' >"$t/LICENSE"
-    printf '# go-ianf-strict-template\n' >"$t/README.md"
-    printf 'module github.com/ianflanagan1/go-ianf-strict-template\n\ngo 1.27\n\nrequire golang.org/x/tools v0.52.0 // indirect\n' >"$t/go.mod"
-    printf 'sum\n' >"$t/go.sum"
-    git -C "$t" init --quiet --initial-branch main
-    git -C "$t" add --all
-    git -C "$t" commit --quiet --message init
-    printf 'untracked\n' >"$t/untracked.txt"
+# preset_checkout: the parts of go-preset-ianf-strict-2's checkout that scaffold.sh reads, at the
+# fixed path every devbox.json includes it from
+preset_checkout() {
+    mkdir -p "$preset"
+    printf '{"packages": ["go@1.27.4"]}\n' >"$preset/plugin.json"
+    printf 'module github.com/ianflanagan1/go-preset-ianf-strict-2\n\ngo 1.27\n\nrequire golang.org/x/tools v0.52.0\n\nrequire golang.org/x/mod v0.42.0 // indirect\n' >"$preset/go.mod"
+}
+
+# shared_workspace: a Go workspace that lists two modules, beside the analyzers' directory
+shared_workspace() {
+    printf '// The shared workspace.\ngo 1.27\n\nuse (\n\t/go/first\n\t/go/second\n)\n' >"$workspace"
 }
 
 # scaffold name: scaffold the analyzer name with a fixed description, discarding the output

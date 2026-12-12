@@ -6,12 +6,11 @@ VENDOR=ianflanagan1
 # The module is github.com/$VENDOR/go-analyzer-<name>, and its GitHub repository go-analyzer-<name>
 REPO_PREFIX=go-analyzer
 BASE_DIR=${GO_ANALYZERS_DIR:-$HOME/projects/go/custom-analyzers}
-# The project template whose tracked files, other than its program and identity, every analyzer starts from
-TEMPLATE_DIR=${GO_TEMPLATE_DIR:-$HOME/projects/go/go-ianf-strict-template}
-BASELINE_TOOL=github.com/ianflanagan1/go-ianf-strict-baseline/cmd/go-ianf-strict-baseline
-# @latest resolves to go-ianf-strict-baseline v0.5.0, which predates its command's rename, so the
-# baseline is pinned at its main branch until it tags a release with go-ianf-strict-baseline in it.
-BASELINE_REF=${GO_BASELINE_REF:-main}
+# The workspace the Go projects share, which lists each unpublished module's checkout. Each
+# analyzer's go.work is a symlink to it, ../../shared.go.work, so it is beside BASE_DIR.
+WORKSPACE=$(dirname "$BASE_DIR")/shared.go.work
+# go-preset-ianf-strict-2's checkout, which every analyzer's devbox.json includes at this path
+PRESET_DIR=$HOME/projects/go/presets/ianf-strict-2
 # The placeholders scaffold.sh fills, and those it leaves for Claude, as extended-regexp alternations
 SCAFFOLD_PLACEHOLDERS='NAME|MODULE|PACKAGE|CMD|DESCRIPTION|YEAR'
 CLAUDE_PLACEHOLDERS='ANALYZER_DOC|WHAT_IT_REPORTS'

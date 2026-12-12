@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # Runs every check an analyzer module must pass before it's committed or published: no unfilled
-# template placeholders, then the module's own `task check` (the baseline's verify, golangci-lint
-# and the tests) through devbox.
+# template placeholders, then the module's own `task check` through devbox. That is CI's version
+# of the checks: it changes nothing, and fails where a fixer would change a file. The fixers run
+# from the module's `task fix`, and from its git pre-commit hook at each commit.
 #
 # Usage: check.sh <analyzer-dir>
 #

@@ -2,8 +2,9 @@
 #
 # Commits a new analyzer module as its first commit and tags it v0.1.0, once check.sh passes.
 # The commit is "Add the <package> analyzer", with the README's description, its first line
-# after the title, as its body. Each step is skipped when already done, so after a failure fix
-# the cause and run it again.
+# after the title, as its body. It runs the module's git pre-commit hook, which refuses unstaged
+# or untracked files, so everything is staged first. Each step is skipped when already done, so
+# after a failure fix the cause and run it again.
 #
 # Usage: release.sh <analyzer-dir>
 
@@ -31,7 +32,8 @@ description=$(sed -n '3p' README.md)
 
 if ! git rev-parse --verify --quiet HEAD >/dev/null; then
     git add --all
-    git commit --quiet --message "$subject" --message "$description"
+    git commit --quiet --message "$subject" --message "$description" \
+        || die "git commit failed; fix what its pre-commit hook reports and run release.sh again"
     echo "release: committed $subject"
 elif [ -n "$(git status --porcelain)" ]; then
     die "$dir already has commits and also uncommitted changes; commit those yourself"

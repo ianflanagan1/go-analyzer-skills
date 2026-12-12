@@ -12,17 +12,19 @@ A convention that's only written down gets broken; an analyzer enforces it in ev
 
 1. Settles a name with you, following the Go ecosystem's naming: `no-<what it bans>` for a ban, as `noctx` and `gochecknoglobals` are. The module path is permanent once published.
 2. Probes what Go actually does before encoding any assumption about it.
-3. Scaffolds the module with `scripts/scaffold.sh`, from your go-ianf-strict-template checkout's tracked files and this skill's `template/`:
+3. Scaffolds the module with `scripts/scaffold.sh`, from this skill's `template/`:
    - stubs for the analyzer, its test and its `singlechecker` command;
-   - a README and an MIT licence;
-   - go-ianf-strict-baseline and `golang.org/x/tools`, pinned through devbox.
+   - a README, a `CLAUDE.md` and an MIT licence;
+   - the tools, tasks and checks of [go-preset-ianf-strict-2](https://github.com/ianflanagan1/go-preset-ianf-strict-2), and a git pre-commit hook, turned on, that runs them;
+   - settings for the agent worktree pool, so parallel sessions can each work in a slot;
+   - a line for the module in the shared Go workspace.
 4. Writes behaviour-named `analysistest` tests with one fixture package each, and sees them fail.
 5. Writes the analyzer, runs `scripts/check.sh` until everything passes, and runs the analyzer on a real program.
-6. Commits and tags `v0.1.0` with `scripts/release.sh`.
+6. Commits, through the pre-commit hook, and tags `v0.1.0` with `scripts/release.sh`.
 7. If you asked, publishes with `scripts/publish.sh`: the GitHub repository, through the `github` command from [repo-tools](https://github.com/ianflanagan1/repo-tools), then a request to the Go module proxy for the tag.
-8. Offers to run it in the project that needed it, and to record it as an addon in code-rulebook when it makes one of the vocabulary's assumptions hold.
+8. Offers to add it to go-preset-ianf-strict-2, which is how an analyzer reaches the projects, and to record it as an addon in code-rulebook.
 
-Each analyzer is created in `~/projects/go/custom-analyzers/<name>/` as an independent git repository. Set `GO_ANALYZERS_DIR` to use another directory, and `GO_TEMPLATE_DIR` if go-ianf-strict-template isn't checked out at `~/projects/go/go-ianf-strict-template`.
+Each analyzer is created in `~/projects/go/custom-analyzers/<name>/` as an independent git repository. Set `GO_ANALYZERS_DIR`, an absolute path, to use another directory; the shared workspace is then the `shared.go.work` beside that directory.
 
 | | Example |
 |---|---|
@@ -33,8 +35,8 @@ Each analyzer is created in `~/projects/go/custom-analyzers/<name>/` as an indep
 
 ## Setup
 
-1. Install [devbox](https://www.jetify.com/devbox). The analyzers' Go toolchain, golangci-lint and go-task come from each module's `devbox.json`.
-2. Check out go-ianf-strict-template at `~/projects/go/go-ianf-strict-template`.
+1. Install [devbox](https://www.jetify.com/devbox). The analyzers' Go toolchain, golangci-lint and go-task come from the preset's `plugin.json`, which each module's `devbox.json` includes.
+2. Check out go-preset-ianf-strict-2 at `~/projects/go/presets/ianf-strict-2`, and create the shared Go workspace, `~/projects/go/shared.go.work`, which lists the preset's checkout and those of the analyzers it runs until they are published.
 3. Link the skill into Claude Code:
 
    ```sh
@@ -45,14 +47,14 @@ Each analyzer is created in `~/projects/go/custom-analyzers/<name>/` as an indep
 
 To change the vendor or the module prefix, edit `VENDOR` and `REPO_PREFIX` in `skills/ianf-new-go-analyzer/scripts/lib.sh`; for the author, the skill's `template/LICENSE`.
 
-`scripts/lib.sh` pins go-ianf-strict-baseline at its `main` branch, since `@latest` resolves to v0.5.0, which predates the command's rename. Set `BASELINE_REF` there to a tag once the baseline releases one with `cmd/go-ianf-strict-baseline`.
+The files every analyzer shares are copies, in `template/`, rather than read from another repository when a module is made, so a new module depends only on this skill's commit and the tests cover exactly what it gets. They hold little that changes: the tools, the checks and their settings are in the preset, which each module includes. The Go and `golang.org/x/tools` versions do change, so `scaffold.sh` reads those from the preset's `go.mod`. `template/__CLAUDE__.md` becomes the module's `CLAUDE.md`; under that name, Claude Code doesn't load it while working here.
 
 ## The scripts
 
 ```sh
-scripts/scaffold.sh <name> "<description>"   # new module from the templates
+scripts/scaffold.sh <name> "<description>"   # new module from the template
 scripts/check.sh <analyzer-dir>              # placeholders, then the module's task check
-scripts/release.sh <analyzer-dir>            # check, first commit, tag v0.1.0
+scripts/release.sh <analyzer-dir>            # check, first commit through the hook, tag v0.1.0
 scripts/publish.sh <analyzer-dir>            # GitHub repository, module proxy
 ```
 
