@@ -11,8 +11,8 @@ import (
 	"golang.org/x/tools/go/analysis"
 )
 
-// New returns the analyzer.
-func New() *analysis.Analyzer {
+// NewAnalyzer returns the analyzer.
+func NewAnalyzer() *analysis.Analyzer {
 	return &analysis.Analyzer{
 		Name: "__PACKAGE__",
 		Doc:  `__DESCRIPTION__`,

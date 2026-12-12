@@ -14,5 +14,5 @@ import (
 // The standard library's packages here have no comment that analysistest
 // would read as a want expectation, as runtime's and time's do.
 func TestTheStandardLibrarysOwnCodeIsNotReported(t *testing.T) {
-	analysistest.Run(t, analysistest.TestData(), __PACKAGE__.New(), "flag", "strconv")
+	analysistest.Run(t, analysistest.TestData(), __PACKAGE__.NewAnalyzer(), "flag", "strconv")
 }

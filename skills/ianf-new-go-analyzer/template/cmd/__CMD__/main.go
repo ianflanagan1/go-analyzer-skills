@@ -9,5 +9,5 @@ import (
 )
 
 func main() {
-	singlechecker.Main(__PACKAGE__.New())
+	singlechecker.Main(__PACKAGE__.NewAnalyzer())
 }

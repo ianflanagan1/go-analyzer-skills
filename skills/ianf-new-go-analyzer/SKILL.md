@@ -61,7 +61,7 @@ Fill in the stub `core/<package>/<package>.go`:
 - **The message is the fix.** Write each diagnostic as what the code does and how to change it.
 - **Depend only on what needs it:** `inspect.Analyzer` for walking syntax, `buildssa.Analyzer` for SSA, and facts only when a package's result depends on its dependencies'.
 
-The baseline bans package-level variables, so the analyzer comes from `New()`, never a global. Split any function that golangci-lint's `gocognit` reports.
+The baseline bans package-level variables, so the analyzer comes from `NewAnalyzer()`, never a global. Split any function that golangci-lint's `gocognit` reports.
 
 ## 6. Check
 
