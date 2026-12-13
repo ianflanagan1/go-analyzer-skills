@@ -18,6 +18,6 @@ Run each as `devbox run -- task <name>`:
 
 The hook doesn't run the scaffolding tests, so run `devbox run -- task test:all` before committing a change to `scaffold.sh`, `release.sh`, `lib.sh` or the template.
 
-Parallel agent sessions each work in a slot of the agent worktree pool (`task agent:start`; see `~/projects/agent-worktrees/README.md`), configured by `.agent-worktrees.toml`. A slot is at `~/agent-worktrees/claude/go-analyzer-skills/slot-NN`, so a path to anything outside the repository must not be relative.
+Parallel agent sessions each work in a slot of the agent worktree pool (`task agent:start`; see `~/projects/go/agent-worktrees/README.md`), configured by `.agent-worktrees.toml`. A slot is at `~/agent-worktrees/claude/go-analyzer-skills/slot-NN`, so a path to anything outside the repository must not be relative.
 
-@~/projects/agent-worktrees/AGENT.md
+@~/projects/go/agent-worktrees/AGENT.md
