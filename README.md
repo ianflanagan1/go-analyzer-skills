@@ -59,3 +59,14 @@ scripts/publish.sh <analyzer-dir>            # GitHub repository, module proxy
 ```
 
 The skill's `allowed-tools` allows all four, so Claude runs them without asking. `scripts/lib.sh` holds what they share.
+
+## Development
+
+```sh
+devbox run -- task setup   # once after cloning: turn on the git pre-commit hook
+devbox run -- task check   # ShellCheck and every shunit2 test, failing on any problem
+```
+
+Before each commit the hook runs `task pre-commit`, which runs ShellCheck and the faster shunit2 tests in a few seconds; the tests that scaffold a module run only in `task check` and `task test:all`. Stage everything first (`git add -A`): the hook refuses a commit that leaves changes unstaged or files untracked. The skill is live from this checkout through its link in `~/.claude/skills`, so the hook is what keeps a broken script out of every session.
+
+To run parallel Claude Code sessions, each in its own worktree, start each with `task agent:start` from the repository root. That needs the agent-worktrees repository checked out at `~/projects/agent-worktrees`; the other tasks work without it.
