@@ -71,7 +71,7 @@ test_the_instructions_and_readme_name_the_analyzer() {
     dir=$GO_ANALYZERS_DIR/no-foo-bar
     assertEquals '# go-analyzer-no-foo-bar' "$(head -n 1 "$dir/CLAUDE.md")"
     # shellcheck disable=SC2088  # the text of the file, not a path
-    assertContains "$(cat "$dir/CLAUDE.md")" '~/agent-worktrees/no-foo-bar/slot-NN'
+    assertContains "$(cat "$dir/CLAUDE.md")" '~/agent-worktrees/go/custom-analyzers/no-foo-bar/slot-NN'
     assertEquals '# go-analyzer-no-foo-bar' "$(head -n 1 "$dir/README.md")"
 }
 
